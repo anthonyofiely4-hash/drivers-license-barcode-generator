@@ -1,0 +1,29 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Xcode DerivedData
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Developer/Xcode/DerivedData
+          key: ${{ runner.os }}-xcode-derived-data-${{ hashFiles('**/DriversLicenseBarcodeGenerator.xcodeproj/project.pbxproj') }}
+
+      - name: Build
+        run: |
+          xcodebuild -project DriversLicenseBarcodeGenerator.xcodeproj -scheme DriversLicenseBarcodeGenerator -configuration Debug -sdk macosx build
+
+      - name: Test
+        run: |
+          xcodebuild test -project DriversLicenseBarcodeGenerator.xcodeproj -scheme DriversLicenseBarcodeGenerator -destination 'platform=macOS'
